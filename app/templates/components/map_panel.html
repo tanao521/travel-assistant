@@ -1,0 +1,162 @@
+<!-- ═══════════════════════════════════════
+     PANEL 3: Map & Insights (Right, 360px)
+     ═══════════════════════════════════════ -->
+<aside class="w-[360px] min-w-[360px] bg-white/60 border-l border-slate-200/80 flex flex-col glass-panel">
+
+  <!-- Map Section -->
+  <div class="h-[45%] relative border-b border-slate-200/80 overflow-hidden">
+    <div id="mapContainer" class="absolute inset-0" style="z-index: 1;"></div>
+  </div>
+
+  <!-- Insights Section -->
+  <div class="flex-1 overflow-y-auto custom-scrollbar">
+
+    <!-- Budget Chart -->
+    <div class="p-5 border-b border-slate-100">
+      <h3 class="font-semibold text-sm text-slate-900 mb-4 flex items-center gap-2">
+        <i data-lucide="pie-chart" class="w-4 h-4 text-primary-500"></i>
+        预算分布
+      </h3>
+      <div class="flex items-center gap-4">
+        <div class="w-28 h-28 relative">
+          <canvas id="budgetChart"></canvas>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="text-center">
+              <p class="text-xs text-slate-400">总预算</p>
+              <p class="text-sm font-bold text-slate-800">¥15k</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex-1 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary-500"></span>
+              <span class="text-xs text-slate-600">交通</span>
+            </div>
+            <span class="text-xs font-medium text-slate-700">¥5,200 · 35%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-travel-gold"></span>
+              <span class="text-xs text-slate-600">餐饮</span>
+            </div>
+            <span class="text-xs font-medium text-slate-700">¥4,500 · 30%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-travel-coral"></span>
+              <span class="text-xs text-slate-600">门票</span>
+            </div>
+            <span class="text-xs font-medium text-slate-700">¥1,200 · 8%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <span class="text-xs text-slate-600">其他</span>
+            </div>
+            <span class="text-xs font-medium text-slate-700">¥3,300 · 22%</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span class="text-xs text-slate-600">剩余</span>
+            </div>
+            <span class="text-xs font-medium text-emerald-600">¥800 · 5%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weather Forecast -->
+    <div class="p-5 border-b border-slate-100">
+      <h3 class="font-semibold text-sm text-slate-900 mb-4 flex items-center gap-2">
+        <i data-lucide="cloud-sun" class="w-4 h-4 text-amber-500"></i>
+        天气预报
+      </h3>
+      <div class="grid grid-cols-4 gap-2">
+        <div class="text-center p-2.5 rounded-xl bg-amber-50/80 border border-amber-100">
+          <p class="text-[10px] text-slate-500 mb-1">今天</p>
+          <i data-lucide="sun" class="w-5 h-5 text-amber-500 mx-auto mb-1"></i>
+          <p class="text-xs font-semibold text-slate-700">28°</p>
+        </div>
+        <div class="text-center p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+          <p class="text-[10px] text-slate-500 mb-1">周三</p>
+          <i data-lucide="cloud-sun" class="w-5 h-5 text-slate-400 mx-auto mb-1"></i>
+          <p class="text-xs font-semibold text-slate-700">26°</p>
+        </div>
+        <div class="text-center p-2.5 rounded-xl bg-amber-50/80 border border-amber-100">
+          <p class="text-[10px] text-slate-500 mb-1">周四</p>
+          <i data-lucide="sun" class="w-5 h-5 text-amber-500 mx-auto mb-1"></i>
+          <p class="text-xs font-semibold text-slate-700">30°</p>
+        </div>
+        <div class="text-center p-2.5 rounded-xl bg-amber-50/80 border border-amber-100">
+          <p class="text-[10px] text-slate-500 mb-1">周五</p>
+          <i data-lucide="sun" class="w-5 h-5 text-amber-500 mx-auto mb-1"></i>
+          <p class="text-xs font-semibold text-slate-700">31°</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exchange Rate -->
+    <div class="p-5 border-b border-slate-100">
+      <h3 class="font-semibold text-sm text-slate-900 mb-3 flex items-center gap-2">
+        <i data-lucide="banknote" class="w-4 h-4 text-emerald-500"></i>
+        汇率参考
+      </h3>
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🇨🇳</span>
+            <span class="text-sm text-slate-700">1 CNY</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-slate-800">≈ 20.5 JPY</span>
+            <span class="text-[10px] text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-full">+0.3%</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🇺🇸</span>
+            <span class="text-sm text-slate-700">1 USD</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-slate-800">≈ 148 JPY</span>
+            <span class="text-[10px] text-rose-600 bg-rose-100 px-1.5 py-0.5 rounded-full">-0.1%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Local Tips -->
+    <div class="p-5">
+      <h3 class="font-semibold text-sm text-slate-900 mb-3 flex items-center gap-2">
+        <i data-lucide="lightbulb" class="w-4 h-4 text-travel-gold"></i>
+        当地贴士
+      </h3>
+      <div class="space-y-2.5">
+        <div class="flex gap-3 p-3 rounded-xl bg-primary-50/60 border border-primary-100">
+          <i data-lucide="train" class="w-4 h-4 text-primary-500 shrink-0 mt-0.5"></i>
+          <div>
+            <p class="text-xs text-slate-700 font-medium">交通卡推荐</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">购买 ICOCA 或 Suica 卡，可刷地铁、公交与便利店</p>
+          </div>
+        </div>
+        <div class="flex gap-3 p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+          <i data-lucide="utensils" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+          <div>
+            <p class="text-xs text-slate-700 font-medium">用餐礼仪</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">吃拉面发出声音表示好吃，但吃寿司要安静</p>
+          </div>
+        </div>
+        <div class="flex gap-3 p-3 rounded-xl bg-rose-50/60 border border-rose-100">
+          <i data-lucide="trash-2" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
+          <div>
+            <p class="text-xs text-slate-700 font-medium">垃圾分类</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">街上垃圾桶很少，建议随身携带垃圾袋</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</aside>

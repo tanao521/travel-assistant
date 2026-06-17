@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WanderAI - 智能旅游规划 Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet 地图（国内 CDN） -->
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            },
+            travel: {
+              sand: '#faf6f1',
+              coral: '#ff6b6b',
+              teal: '#14b8a6',
+              gold: '#f59e0b',
+              purple: '#8b5cf6',
+            }
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'slide-up': 'slideUp 0.4s ease-out',
+            'slide-in-left': 'slideInLeft 0.3s ease-out',
+            'fade-in': 'fadeIn 0.3s ease-out',
+            'typing-dot': 'typingDot 1.4s infinite ease-in-out both',
+            'marker-bounce': 'markerBounce 0.5s ease-out',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            slideInLeft: {
+              '0%': { opacity: '0', transform: 'translateX(-20px)' },
+              '100%': { opacity: '1', transform: 'translateX(0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            typingDot: {
+              '0%, 80%, 100%': { transform: 'scale(0)' },
+              '40%': { transform: 'scale(1)' },
+            },
+            markerBounce: {
+              '0%': { transform: 'translateY(-20px) scale(0)', opacity: '0' },
+              '50%': { transform: 'translateY(5px) scale(1.1)' },
+              '100%': { transform: 'translateY(0) scale(1)', opacity: '1' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .timeline-line {
+      position: absolute;
+      left: 20px;
+      top: 48px;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #0ea5e9, #14b8a6, transparent);
+    }
+    .day-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.15);
+    }
+    .map-pattern {
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(20, 184, 166, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 60%);
+    }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .typing-indicator span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: #0ea5e9;
+      border-radius: 50%;
+      margin: 0 2px;
+      animation: typingDot 1.4s infinite ease-in-out both;
+    }
+    .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+    .chat-message-user {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    }
+    .chat-message-ai {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(14, 165, 233, 0.15);
+    }
+    .quick-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+    }
+    .map-marker {
+      transition: all 0.3s ease;
+    }
+    .map-marker:hover {
+      transform: scale(1.2);
+      z-index: 50;
+    }
+    .budget-ring {
+      transition: stroke-dashoffset 0.8s ease-out;
+    }
+    /* Leaflet 地图必须设置明确高度 */
+    #travelMap {
+      height: 100%;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="bg-travel-sand text-slate-800 font-sans">
+
+  <!-- App Shell -->
+  <div class="h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="h-16 glass-panel flex items-center justify-between px-6 z-50 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white shadow-lg shadow-primary-500/30">
+          <i data-lucide="plane" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight text-slate-900">你真行</h1>
+          <p class="text-xs text-slate-500">智能旅游规划 Agent</p>
+        </div>
+        <button onclick="newConversation()"
+          class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-500 hover:text-primary-600 hover:border-primary-300 transition-all flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          新对话
+        </button>
+      </div>
+
+    </header>
+
+    <!-- Main Three-Panel Layout -->
+    <div class="flex-1 flex overflow-hidden">
+
+      <!-- ═══════════════════════════════════════
+           PANEL 1: AI Chat (Left, 340px)
+           ═══════════════════════════════════════ -->
+      <aside class="w-[340px] min-w-[340px] bg-white/60 border-r border-slate-200/80 flex flex-col glass-panel animate-slide-in-left">
+
+        <!-- Chat Header -->
+        <div class="px-5 py-4 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="relative">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-travel-purple flex items-center justify-center text-white">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white"></div>
+            </div>
+            <div>
+              <h2 class="font-semibold text-sm text-slate-900">珍行 Agent 助手</h2>
+              <p class="text-xs text-emerald-600 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                在线，随时为您规划
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar px-5 py-4 space-y-4" id="chatArea">
+
+          <!-- AI Welcome Message -->
+          <div class="flex gap-2.5 animate-fade-in">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-travel-purple flex items-center justify-center text-white shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div class="chat-message-ai rounded-2xl rounded-tl-md px-4 py-3 max-w-[240px]">
+              <p class="text-sm text-slate-700 leading-relaxed">你好！我是你的专属旅行规划 Agent ✈️</p>
+              <p class="text-sm text-slate-700 leading-relaxed mt-1">想去哪里探索？告诉我你的目的地、时间和预算，我为你生成完美行程。</p>
+            </div>
+          </div>
+
+          <!-- Typing Indicator -->
+          <div class="flex gap-2.5" id="typingIndicator" style="display: none;">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-travel-purple flex items-center justify-center text-white shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div class="chat-message-ai rounded-2xl rounded-tl-md px-4 py-3">
+              <div class="typing-indicator">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Quick Action Chips -->
+        <div class="px-5 py-3 border-t border-slate-100">
+          <p class="text-xs text-slate-400 mb-2">快速操作</p>
+          <div id="quickActions" class="flex flex-wrap gap-2">
+            <p class="text-xs text-slate-400">规划行程后将自动生成</p>
+          </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="p-4 border-t border-slate-100 bg-white/50">
+          <div class="flex gap-2">
+            <div class="flex-1 relative">
+              <textarea
+                id="chatInput"
+                rows="1"
+                placeholder="输入消息..."
+                class="w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 resize-none transition-all"
+                style="min-height: 40px; max-height: 100px;"
+                onkeydown="handleChatKey(event)"
+              ></textarea>
+              <button class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-primary-500 transition-colors">
+                <i data-lucide="paperclip" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button onclick="sendMessage()" class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 transition-all hover:scale-105 active:scale-95">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ═══════════════════════════════════════
+           PANEL 2: Itinerary Timeline (Center, flex-1)
+           ═══════════════════════════════════════ -->
+      <main class="flex-1 flex flex-col min-w-0 bg-gradient-to-b from-slate-50/80 to-travel-sand/60 relative">
+
+        <!-- Timeline Header -->
+        <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600 shadow-sm">
+              <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="font-semibold text-slate-900">我的行程</h2>
+              <p class="text-xs text-slate-500" id="tripDateRange">规划行程后自动显示</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              筛选
+            </button>
+            <button class="px-3 py-1.5 rounded-lg bg-primary-500 text-white text-xs hover:bg-primary-600 transition-all flex items-center gap-1.5 shadow-lg shadow-primary-500/25">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              导出
+            </button>
+          </div>
+        </div>
+
+        <!-- Timeline Content (由 Agent 动态渲染) -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar px-6 py-5" id="timelineArea">
+          <!-- 初始空状态 -->
+          <div id="timelineEmpty" class="flex flex-col items-center justify-center h-full text-slate-400">
+            <i data-lucide="map-pin" class="w-12 h-12 mb-4 opacity-30"></i>
+            <p class="text-sm">在左侧对话框告诉我你的旅行计划</p>
+            <p class="text-xs mt-1 opacity-70">我会自动生成行程时间线</p>
+          </div>
+          <!-- 动态行程内容 -->
+          <div id="timelineContent" class="max-w-2xl mx-auto space-y-5 relative hidden"></div>
+          <!-- 预算概览（动态渲染） -->
+          <div id="budgetSummary" class="max-w-2xl mx-auto mt-6 hidden"></div>
+        </div>
+
+        </main>
+
+      <!-- ═══════════════════════════════════════
+           PANEL 3: Map & Insights (Right, 360px)
+           ═══════════════════════════════════════ -->
+      <aside class="w-[360px] min-w-[360px] bg-white/60 border-l border-slate-200/80 flex flex-col glass-panel">
+
+        <!-- Map Section - 真实 Leaflet 交互地图 -->
+        <div class="h-[45%] relative border-b border-slate-200/80 overflow-hidden">
+          <div id="travelMap" class="absolute inset-0 z-10"></div>
+          <!-- Map Legend（动态渲染） -->
+          <div id="mapLegend" class="absolute bottom-3 left-3 z-20 flex gap-2"></div>
+        </div>
+
+        <!-- Insights Section -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar">
+
+          <!-- Budget Chart（动态） -->
+          <div class="p-5 border-b border-slate-100">
+            <h3 class="font-semibold text-sm text-slate-900 mb-4 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-primary-500"></i>
+              预算分布
+            </h3>
+            <div id="budgetSection">
+              <div class="flex items-center gap-4">
+                <div class="w-28 h-28 relative">
+                  <canvas id="budgetChart"></canvas>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center"><p class="text-xs text-slate-400">总预算</p><p class="text-sm font-bold text-slate-800" id="budgetTotal">¥0</p></div>
+                  </div>
+                </div>
+                <div id="budgetBreakdown" class="flex-1 space-y-2.5">
+                  <p class="text-xs text-slate-400">规划行程后将自动生成</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather Forecast（动态） -->
+          <div class="p-5 border-b border-slate-100">
+            <h3 class="font-semibold text-sm text-slate-900 mb-4 flex items-center gap-2">
+              <i data-lucide="cloud-sun" class="w-4 h-4 text-amber-500"></i>
+              天气预报
+            </h3>
+            <div id="weatherSection" class="grid grid-cols-4 gap-2">
+              <p class="col-span-4 text-xs text-slate-400">规划行程后将自动更新</p>
+            </div>
+          </div>
+
+          <!-- Exchange Rate（动态，仅跨境显示） -->
+          <div class="p-5 border-b border-slate-100" id="exchangeSection">
+            <h3 class="font-semibold text-sm text-slate-900 mb-3 flex items-center gap-2">
+              <i data-lucide="banknote" class="w-4 h-4 text-emerald-500"></i>
+              汇率参考
+            </h3>
+            <div id="exchangeContent">
+              <p class="text-xs text-slate-400">现在还不需要换钱哦~</p>
+            </div>
+          </div>
+
+          <!-- Local Tips（动态） -->
+          <div class="p-5">
+            <h3 class="font-semibold text-sm text-slate-900 mb-3 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-travel-gold"></i>
+              当地贴士
+            </h3>
+            <div id="tipsSection" class="space-y-2.5">
+              <p class="text-xs text-slate-400">规划行程后将自动生成</p>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile FAB (Floating Action Button) - shown only on small screens -->
+    <button class="lg:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-xl shadow-primary-500/30 flex items-center justify-center z-50">
+      <i data-lucide="map" class="w-6 h-6"></i>
+    </button>
+  </div>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // ========== Leaflet 交互地图 ==========
+    const map = L.map('travelMap', {
+      center: [36.5, 138],
+      zoom: 7,
+      zoomControl: false,  // 用自定义控件代替
+    });
+
+    // 高德地图瓦片（国内访问快，中文标注）
+    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+      subdomains: ['1', '2', '3', '4'],
+      attribution: '&copy; 高德地图',
+      maxZoom: 18,
+    }).addTo(map);
+
+    // 自定义缩放控件位置
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    // 动态标记管理
+    const markerLayer = L.layerGroup().addTo(map);
+    let routeLine = null;
+    const MARKER_COLORS = ['#0ea5e9', '#14b8a6', '#8b5cf6', '#ff6b6b', '#f59e0b', '#10b981'];
+
+    const makeIcon = (color, label) => L.divIcon({
+      className: 'custom-marker',
+      html: `<div style="position:relative">
+        <div style="width:22px;height:22px;border-radius:50%;background:${color};border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>
+        <span style="position:absolute;top:-2px;right:-14px;font-size:9px;font-weight:700;color:${color};white-space:nowrap">${label || ''}</span>
+      </div>`,
+      iconSize: [40, 26],
+      iconAnchor: [11, 11],
+      popupAnchor: [0, -12],
+    });
+
+    function updateMapMarkers(locations) {
+      if (!locations || !locations.length) return;
+      markerLayer.clearLayers();
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+
+      // 更新图例：折叠式，默认只显示数量按钮
+      const legendEl = document.getElementById('mapLegend');
+      const items = locations.map((loc, i) => {
+        const color = MARKER_COLORS[i % MARKER_COLORS.length];
+        const label = loc.day ? `D${loc.day} ${loc.name}` : loc.name;
+        return `<span class="px-2 py-1 rounded-md bg-white/90 text-[10px] text-slate-600 shadow-sm border border-slate-200 flex items-center gap-1 shrink-0">
+          <span class="w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>${label}
+        </span>`;
+      }).join('');
+      legendEl.innerHTML = `
+        <button onclick="this.nextElementSibling.classList.toggle('hidden'); this.classList.toggle('rounded-b-none')"
+          class="px-2 py-1 rounded-md bg-white/90 text-[10px] text-slate-600 shadow-sm border border-slate-200 flex items-center gap-1 hover:text-primary-600 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-primary-400"></span>
+          📍 ${locations.length}个地点
+          <i data-lucide="chevron-down" class="w-3 h-3 transition-transform" id="legendChevron"></i>
+        </button>
+        <div class="hidden flex flex-wrap gap-1.5 mt-1 max-w-[200px]">${items}</div>`;
+      lucide.createIcons();
+
+      // chevron 旋转
+      const chevron = document.getElementById('legendChevron');
+      if (chevron) {
+        const btn = chevron.parentElement;
+        btn.addEventListener('click', () => chevron.classList.toggle('rotate-180'));
+      }
+
+      const points = [];
+      locations.forEach((loc, i) => {
+        const color = MARKER_COLORS[i % MARKER_COLORS.length];
+        const dayLabel = loc.day ? `D${loc.day}` : '';
+        L.marker([loc.lat, loc.lng], { icon: makeIcon(color, dayLabel) })
+          .addTo(markerLayer)
+          .bindPopup(`<b>${loc.name}</b>${loc.day ? '<br>第' + loc.day + '天' : ''}`);
+        points.push([loc.lat, loc.lng]);
+      });
+
+      if (points.length > 1) {
+        routeLine = L.polyline(points, {
+          color: '#0ea5e9', weight: 2, dashArray: '8 6', opacity: 0.7,
+        }).addTo(map);
+        map.fitBounds(routeLine.getBounds().pad(0.3));
+      } else {
+        map.setView(points[0], 13);
+      }
+    }
+
+    // 初始默认：中国
+    map.setView([35.86, 104.19], 4);
+
+    // 延迟刷新尺寸
+    setTimeout(() => map.invalidateSize(), 200);
+
+    // Budget Doughnut Chart（全局可更新）
+    const budgetCtx = document.getElementById('budgetChart').getContext('2d');
+    const budgetChart = new Chart(budgetCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['等待规划'],
+        datasets: [{
+          data: [1],
+          backgroundColor: ['#cbd5e1'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '70%',
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        }
+      }
+    });
+
+    // Toggle Day Card
+    function toggleDay(btn) {
+      const card = btn.closest('.day-card');
+      const content = card.querySelector('.day-content');
+      const icon = btn.querySelector('svg');
+
+      if (content.style.display === 'none') {
+        content.style.display = 'block';
+        icon.style.transform = 'rotate(0deg)';
+      } else {
+        content.style.display = 'none';
+        icon.style.transform = 'rotate(-90deg)';
+      }
+    }
+
+    // ========== API 集成 ==========
+    // thread_id 持久化到 localStorage，刷新不丢失
+    const STORAGE_KEY = 'wanderai_thread_id';
+    let currentThreadId = localStorage.getItem(STORAGE_KEY);
+    if (!currentThreadId) {
+      currentThreadId = 'thread_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem(STORAGE_KEY, currentThreadId);
+    }
+    console.log('🧵 Thread ID:', currentThreadId);
+
+    const API_BASE = '/api/v1';
+
+    // 新对话
+    async function newConversation() {
+      try { await fetch(`${API_BASE}/chat/${currentThreadId}`, { method: 'DELETE' }); } catch (e) {}
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // 页面加载时恢复历史对话
+    async function restoreHistory() {
+      try {
+        const res = await fetch(`${API_BASE}/chat/${currentThreadId}/history`);
+        const data = await res.json();
+        if (data.messages && data.messages.length > 0) {
+          document.getElementById('timelineEmpty').classList.add('hidden');
+          for (const msg of data.messages) {
+            if (msg.role === 'human') {
+              addUserMessage(msg.content);
+            } else if (msg.role === 'ai' && msg.content) {
+              addAIMessage(msg.content);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('恢复历史失败:', e);
+      }
+    }
+
+    // 页面加载后恢复
+    restoreHistory();
+
+    // ========== 阻塞式 API 调用 ==========
+
+    async function callAgentAPI(message) {
+      const res = await fetch(`${API_BASE}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, thread_id: currentThreadId }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `请求失败 (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // Chat Functions
+    function handleChatKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      addUserMessage(text);
+      input.value = '';
+      input.style.height = 'auto';
+
+      // 聊天区显示醒目的 loading 气泡
+      const loadingDiv = addThinkingMessage('小行正在努力为您规划玩乐旅途哦~');
+
+      try {
+        const data = await callAgentAPI(text);
+        loadingDiv.remove();
+        addAIMessage(data.reply);
+      } catch (err) {
+        loadingDiv.remove();
+        addAIMessage('抱歉，出了点问题：' + err.message + '。请稍后再试 😢');
+      }
+    }
+
+    async function sendQuickMessage(text, btn) {
+      addUserMessage(text);
+      // 标记待替换按钮并置灰
+      if (btn) {
+        _pendingQuickBtn = btn;
+        btn.className = 'px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs text-slate-400 line-through cursor-not-allowed';
+        btn.disabled = true;
+      }
+      const loadingDiv = addThinkingMessage('小行正在努力为您规划玩乐旅途哦~');
+
+      try {
+        const data = await callAgentAPI(text);
+        loadingDiv.remove();
+        addAIMessage(data.reply);
+        // 兜底：若 Agent 没产出新 quickActions，前端自己替换
+        _replacePendingQuickBtn();
+      } catch (err) {
+        loadingDiv.remove();
+        _replacePendingQuickBtn();
+        addAIMessage('抱歉，出了点问题：' + err.message);
+      }
+    }
+
+    function addThinkingMessage(msg) {
+      const chatArea = document.getElementById('chatArea');
+      const div = document.createElement('div');
+      div.className = 'flex gap-2.5 animate-fade-in';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-travel-purple flex items-center justify-center text-white shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="chat-message-ai rounded-2xl rounded-tl-md px-4 py-3 pr-8 relative">
+          <span class="text-sm text-primary-500 font-medium">${msg}</span>
+          <div class="typing-indicator" style="position:absolute;right:8px;bottom:6px;"><span></span><span></span><span></span></div>
+        </div>
+      `;
+      chatArea.appendChild(div);
+      chatScrollBottom();
+      return div;
+    }
+
+    function chatScrollBottom() {
+      const chatArea = document.getElementById('chatArea');
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+      const chatArea = document.getElementById('chatArea');
+      const div = document.createElement('div');
+      div.className = 'flex gap-2.5 justify-end animate-slide-up';
+      div.innerHTML = `
+        <div class="chat-message-user rounded-2xl rounded-tr-md px-4 py-3 max-w-[240px]">
+          <p class="text-sm text-white leading-relaxed">${text}</p>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-travel-teal to-primary-500 flex items-center justify-center text-white text-xs font-bold shrink-0">
+          CW
+        </div>
+      `;
+      chatArea.appendChild(div);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function addAIMessage(text) {
+      const chatArea = document.getElementById('chatArea');
+
+      // 提取行程数据并渲染（不影响聊天区）
+      const itinerary = parseItineraryJSON(text);
+      if (itinerary) {
+        text = text.replace(/<!-- ITINERARY_JSON[\s\S]*?-->/g, '').trim();
+        renderItinerary(itinerary);
+      }
+
+      const div = document.createElement('div');
+      div.className = 'flex gap-2.5 animate-fade-in';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-travel-purple flex items-center justify-center text-white shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="chat-message-ai rounded-2xl rounded-tl-md px-4 py-3 max-w-[320px]">
+          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${text}</p>
+        </div>
+      `;
+      chatArea.appendChild(div);
+      lucide.createIcons();
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    // ========== 行程时间线动态渲染 ==========
+
+    function parseItineraryJSON(text) {
+      const match = text.match(/<!-- ITINERARY_JSON\s*([\s\S]*?)\s*-->/);
+      if (!match) return null;
+      try {
+        return JSON.parse(match[1]);
+      } catch (e) {
+        console.warn('行程JSON解析失败:', e);
+        return null;
+      }
+    }
+
+    const TYPE_COLORS = {
+      '交通': { dot: 'bg-primary-400', badge: 'bg-blue-50 text-blue-600' },
+      '景点': { dot: 'bg-travel-coral', badge: 'bg-red-50 text-red-500' },
+      '餐饮': { dot: 'bg-travel-gold', badge: 'bg-amber-50 text-amber-600' },
+      '住宿': { dot: 'bg-travel-purple', badge: 'bg-purple-50 text-purple-600' },
+    };
+    const DAY_COLORS = [
+      'from-primary-500 to-primary-600',
+      'from-travel-purple to-primary-500',
+      'from-travel-teal to-primary-500',
+      'from-rose-500 to-travel-coral',
+      'from-amber-500 to-travel-gold',
+      'from-emerald-500 to-travel-teal',
+    ];
+
+    function renderItinerary(data) {
+      document.getElementById('timelineEmpty').classList.add('hidden');
+      // 更新日期范围
+      if (data.days && data.days.length) {
+        const first = data.days[0].date;
+        const last = data.days[data.days.length - 1].date;
+        document.getElementById('tripDateRange').textContent = first + ' - ' + last;
+      }
+      const container = document.getElementById('timelineContent');
+      container.classList.remove('hidden');
+      container.innerHTML = '';
+
+      const fragment = document.createDocumentFragment();
+
+      data.days.forEach((d, i) => {
+        const color = DAY_COLORS[i % DAY_COLORS.length];
+        const card = document.createElement('div');
+        card.className = 'day-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all duration-300 animate-slide-up';
+        card.style.animationDelay = (i * 0.1) + 's';
+
+        const activitiesHtml = d.activities.map((a, j) => {
+          const tc = TYPE_COLORS[a.type] || TYPE_COLORS['景点'];
+          const last = j === d.activities.length - 1;
+          return `
+            <div class="flex gap-3 group">
+              <div class="flex flex-col items-center gap-1">
+                <div class="w-2 h-2 rounded-full ${tc.dot} mt-1.5"></div>
+                ${!last ? '<div class="w-0.5 flex-1 bg-slate-200 group-last:hidden"></div>' : ''}
+              </div>
+              <div class="flex-1 ${!last ? 'pb-3' : ''}">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs text-slate-400 font-mono">${a.time}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full ${tc.badge} font-medium">${a.type}</span>
+                </div>
+                <p class="text-sm text-slate-700 font-medium">${a.title}</p>
+                ${a.note ? `<p class="text-xs text-slate-500 mt-0.5">${a.note}</p>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center gap-4 px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-primary-50/50 to-transparent">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center text-white font-bold text-sm shadow-lg">
+              D${d.day}
+            </div>
+            <div class="flex-1">
+              <h3 class="font-semibold text-slate-900 text-sm">${d.date}${d.weather ? ' · ' + d.weather : ''}</h3>
+              <p class="text-xs text-slate-500">${d.title}</p>
+            </div>
+            <button onclick="toggleDay(this)" class="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+            </button>
+          </div>
+          <div class="day-content px-5 py-4 space-y-3">${activitiesHtml}</div>
+        `;
+        fragment.appendChild(card);
+      });
+
+      container.appendChild(fragment);
+
+      // 渲染预算
+      if (data.budget) renderBudget(data);
+      // 更新地图标记
+      if (data.locations) updateMapMarkers(data.locations);
+
+      // 统一初始化所有图标（只调一次）
+      lucide.createIcons();
+    }
+
+    function renderBudget(data) {
+      const b = data.budget;
+      if (!b) return;
+
+      // 1. 行程时间线底部预算卡
+      const el = document.getElementById('budgetSummary');
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div class="p-5 bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl text-white shadow-xl shadow-primary-500/25 animate-fade-in">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-semibold flex items-center gap-2">
+              <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+              行程预算概览 · ${data.destination || ''}
+            </h3>
+            <span class="text-2xl font-bold">¥${b['总计'] || '—'}</span>
+          </div>
+          <div class="grid grid-cols-5 gap-2 text-center">
+            ${['交通','住宿','餐饮','门票','其他'].map(k => `
+              <div class="bg-white/15 rounded-xl p-2.5 backdrop-blur-sm">
+                <p class="text-xs text-primary-100">${k}</p>
+                <p class="font-semibold text-sm">¥${b[k] || 0}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+
+      // 2. 右侧面板饼图
+      const cats = ['交通','住宿','餐饮','门票','其他'];
+      const values = cats.map(k => b[k] || 0);
+      const colors = ['#0ea5e9', '#8b5cf6', '#f59e0b', '#ff6b6b', '#cbd5e1'];
+      const total = values.reduce((a, v) => a + v, 0);
+      budgetChart.data.labels = cats;
+      budgetChart.data.datasets[0].data = values;
+      budgetChart.data.datasets[0].backgroundColor = colors;
+      budgetChart.update();
+      document.getElementById('budgetTotal').textContent = '¥' + (b['总计'] || total);
+
+      // 3. 右侧面板分类明细
+      const breakdown = document.getElementById('budgetBreakdown');
+      breakdown.innerHTML = cats.map((k, i) => {
+        const pct = total > 0 ? Math.round(values[i] / total * 100) : 0;
+        return `<div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${colors[i]}"></span>
+            <span class="text-xs text-slate-600">${k}</span>
+          </div>
+          <span class="text-xs font-medium text-slate-700">¥${values[i]} · ${pct}%</span>
+        </div>`;
+      }).join('');
+
+      // 4. 天气
+      if (data.weather) renderWeather(data.weather);
+      // 5. 贴士
+      if (data.localTips) renderLocalTips(data.localTips);
+      // 6. 汇率
+      renderExchangeRate(data);
+      // 7. 快捷操作
+      if (data.quickActions) renderQuickActions(data.quickActions);
+
+      lucide.createIcons();
+    }
+
+    function renderWeather(weatherData) {
+      const section = document.getElementById('weatherSection');
+      const icons = { '晴': 'sun', '多云': 'cloud-sun', '阴': 'cloud', '雨': 'cloud-rain', '雪': 'cloud-snow' };
+      const getIcon = w => Object.entries(icons).find(([k]) => w.includes(k))?.[1] || 'cloud-sun';
+
+      section.innerHTML = weatherData.slice(0, 4).map(w => `
+        <div class="text-center p-2.5 rounded-xl bg-amber-50/80 border border-amber-100">
+          <p class="text-[10px] text-slate-500 mb-1">${w.date}</p>
+          <i data-lucide="${getIcon(w.dayWeather)}" class="w-5 h-5 text-amber-500 mx-auto mb-1"></i>
+          <p class="text-xs font-semibold text-slate-700">${w.dayTemp}°</p>
+          <p class="text-[10px] text-slate-400">↓${w.nightTemp}°</p>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderLocalTips(tips) {
+      const section = document.getElementById('tipsSection');
+      const tipIcons = ['train', 'utensils', 'info', 'shield-alert', 'languages'];
+      section.innerHTML = tips.slice(0, 5).map((tip, i) => `
+        <div class="flex gap-3 p-3 rounded-xl bg-primary-50/60 border border-primary-100">
+          <i data-lucide="${tipIcons[i % tipIcons.length]}" class="w-4 h-4 text-primary-500 shrink-0 mt-0.5"></i>
+          <div><p class="text-xs text-slate-700">${tip}</p></div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderExchangeRate(data) {
+      const content = document.getElementById('exchangeContent');
+      if (!data.isInternational || !data.exchangeRate) {
+        content.innerHTML = '<p class="text-xs text-slate-400">现在还不需要换钱哦~</p>';
+        return;
+      }
+      const r = data.exchangeRate;
+      content.innerHTML = `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🇨🇳</span>
+            <span class="text-sm text-slate-700">1 CNY</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-slate-800">≈ ${r.rate} ${r.to}</span>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-2">* 汇率实时变动，以实际换汇为准</p>`;
+    }
+
+    let _pendingQuickBtn = null;  // 被点击待替换的按钮
+
+    const _fallbackActions = [
+      '推荐特色美食', '查看天气情况', '调整预算分配', '增加一天行程',
+      '换成省钱方案', '查景点开放时间', '推荐当地酒店', '导出行程清单',
+      '搜当地交通攻略', '避开人挤人的路线', '推荐小众景点', '换一种住宿方案',
+    ];
+
+    function _replacePendingQuickBtn() {
+      if (!_pendingQuickBtn) return;
+      // 从备选池随机抽一条不同于任何已有按钮的
+      const existing = [...document.querySelectorAll('#quickActions button')].map(b => b.textContent.trim());
+      const pool = _fallbackActions.filter(a => !existing.includes(a));
+      const newAction = pool[Math.floor(Math.random() * pool.length)] || '新增一项安排';
+      _pendingQuickBtn.outerHTML = `<button onclick="sendQuickMessage('${newAction.replace(/'/g, "\\'")}', this)"
+        class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all animate-slide-up">
+        ${newAction}
+      </button>`;
+      _pendingQuickBtn = null;
+    }
+
+    function renderQuickActions(actions) {
+      // 只替换被点击的那一个按钮，其余不变
+      if (_pendingQuickBtn && actions.length > 0) {
+        const newAction = actions[0];
+        _pendingQuickBtn.outerHTML = `<button onclick="sendQuickMessage('${newAction.replace(/'/g, "\\'")}', this)"
+          class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all animate-slide-up">
+          ${newAction}
+        </button>`;
+        _pendingQuickBtn = null;
+      } else {
+        // 首次渲染，全量替换
+        const section = document.getElementById('quickActions');
+        section.innerHTML = actions.map(a => `
+          <button onclick="sendQuickMessage('${a.replace(/'/g, "\\'")}', this)"
+            class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all">
+            ${a}
+          </button>
+        `).join('');
+      }
+    }
+
+    function showTypingIndicator() {
+      document.getElementById('typingIndicator').style.display = 'flex';
+      const chatArea = document.getElementById('chatArea');
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function hideTypingIndicator() {
+      document.getElementById('typingIndicator').style.display = 'none';
+    }
+
+    // Auto-resize textarea
+    document.getElementById('chatInput').addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+    });
+  </script>
+</body>
+</html>

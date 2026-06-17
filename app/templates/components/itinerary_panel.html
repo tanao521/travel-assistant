@@ -1,0 +1,333 @@
+<!-- ═══════════════════════════════════════
+     PANEL 2: Itinerary Timeline (Center, flex-1)
+     ═══════════════════════════════════════ -->
+<main class="flex-1 flex flex-col min-w-0 bg-gradient-to-b from-slate-50/80 to-travel-sand/60 relative">
+
+  <!-- Timeline Header -->
+  <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600 shadow-sm">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <h2 class="font-semibold text-slate-900">我的行程</h2>
+        <p class="text-xs text-slate-500">2026年7月15日 - 7月21日</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all flex items-center gap-1.5 shadow-sm">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+        筛选
+      </button>
+      <button class="px-3 py-1.5 rounded-lg bg-primary-500 text-white text-xs hover:bg-primary-600 transition-all flex items-center gap-1.5 shadow-lg shadow-primary-500/25">
+        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+        导出
+      </button>
+    </div>
+  </div>
+
+  <!-- Timeline Content -->
+  <div class="flex-1 overflow-y-auto custom-scrollbar px-6 py-5" id="timelineArea">
+    <div class="max-w-2xl mx-auto space-y-5 relative">
+
+      <!-- Day 1 -->
+      <div class="day-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all duration-300 animate-slide-up">
+        <div class="flex items-center gap-4 px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-primary-50/50 to-transparent">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-primary-500/20">
+            D1
+          </div>
+          <div class="flex-1">
+            <h3 class="font-semibold text-slate-900 text-sm">7月15日 · 周二</h3>
+            <p class="text-xs text-slate-500">抵达东京，浅草寺漫步</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 text-amber-500">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+              <span class="text-xs font-medium">28°C</span>
+            </div>
+            <button onclick="toggleDay(this)" class="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+            </button>
+          </div>
+        </div>
+        <div class="day-content px-5 py-4 space-y-3">
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-primary-400 mt-1.5"></div>
+              <div class="w-0.5 flex-1 bg-slate-200 group-last:hidden"></div>
+            </div>
+            <div class="flex-1 pb-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">14:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 font-medium">交通</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">成田机场 → 浅草</p>
+              <p class="text-xs text-slate-500 mt-0.5">京成Skyliner + 地铁，约75分钟</p>
+            </div>
+          </div>
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-coral mt-1.5"></div>
+              <div class="w-0.5 flex-1 bg-slate-200 group-last:hidden"></div>
+            </div>
+            <div class="flex-1 pb-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">16:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-500 font-medium">景点</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">浅草寺 & 仲见世通</p>
+              <p class="text-xs text-slate-500 mt-0.5">东京最古老的寺庙，体验传统市集</p>
+              <div class="mt-2 flex gap-2">
+                <img src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=200&h=120&fit=crop" alt="浅草寺" class="w-20 h-12 object-cover rounded-lg border border-slate-200">
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-gold mt-1.5"></div>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">19:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 font-medium">晚餐</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">大黑家天妇罗</p>
+              <p class="text-xs text-slate-500 mt-0.5">浅草百年老店，人均 ¥2,500</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 2 -->
+      <div class="day-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all duration-300 animate-slide-up" style="animation-delay: 0.1s">
+        <div class="flex items-center gap-4 px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-travel-purple/5 to-transparent">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-travel-purple to-primary-500 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-travel-purple/20">
+            D2
+          </div>
+          <div class="flex-1">
+            <h3 class="font-semibold text-slate-900 text-sm">7月16日 · 周三</h3>
+            <p class="text-xs text-slate-500">秋叶原电器街 & 上野公园</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 text-amber-500">
+              <i data-lucide="cloud-sun" class="w-4 h-4"></i>
+              <span class="text-xs font-medium">26°C</span>
+            </div>
+            <button onclick="toggleDay(this)" class="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+            </button>
+          </div>
+        </div>
+        <div class="day-content px-5 py-4 space-y-3">
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-coral mt-1.5"></div>
+              <div class="w-0.5 flex-1 bg-slate-200"></div>
+            </div>
+            <div class="flex-1 pb-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">10:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-500 font-medium">景点</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">秋叶原电器街</p>
+              <p class="text-xs text-slate-500 mt-0.5">动漫、电子产品与女仆咖啡文化</p>
+            </div>
+          </div>
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-coral mt-1.5"></div>
+              <div class="w-0.5 flex-1 bg-slate-200"></div>
+            </div>
+            <div class="flex-1 pb-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">14:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-500 font-medium">景点</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">上野公园 & 国立西洋美术馆</p>
+              <p class="text-xs text-slate-500 mt-0.5">莫奈睡莲等印象派名作</p>
+            </div>
+          </div>
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-gold mt-1.5"></div>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">18:30</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 font-medium">晚餐</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">上野广小路 居酒屋巡礼</p>
+              <p class="text-xs text-slate-500 mt-0.5">体验地道日式酒场文化，人均 ¥3,000</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 3 -->
+      <div class="day-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all duration-300 animate-slide-up" style="animation-delay: 0.2s">
+        <div class="flex items-center gap-4 px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-travel-teal/5 to-transparent">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-travel-teal to-primary-500 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-travel-teal/20">
+            D3
+          </div>
+          <div class="flex-1">
+            <h3 class="font-semibold text-slate-900 text-sm">7月17日 · 周四</h3>
+            <p class="text-xs text-slate-500">东京 → 京都，新干线之旅</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 text-amber-500">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+              <span class="text-xs font-medium">30°C</span>
+            </div>
+            <button onclick="toggleDay(this)" class="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+            </button>
+          </div>
+        </div>
+        <div class="day-content px-5 py-4 space-y-3">
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-primary-400 mt-1.5"></div>
+              <div class="w-0.5 flex-1 bg-slate-200"></div>
+            </div>
+            <div class="flex-1 pb-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">09:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 font-medium">交通</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">东海道新干线 Nozomi</p>
+              <p class="text-xs text-slate-500 mt-0.5">东京站 → 京都站，约2小时15分</p>
+            </div>
+          </div>
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-coral mt-1.5"></div>
+              <div class="w-0.5 flex-1 bg-slate-200"></div>
+            </div>
+            <div class="flex-1 pb-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">14:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-500 font-medium">景点</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">伏见稻荷大社</p>
+              <p class="text-xs text-slate-500 mt-0.5">千本鸟居，京都最具代表性的神社</p>
+              <div class="mt-2 flex gap-2">
+                <img src="https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=200&h=120&fit=crop" alt="伏见稻荷" class="w-20 h-12 object-cover rounded-lg border border-slate-200">
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-gold mt-1.5"></div>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">19:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 font-medium">晚餐</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">先斗町 京料理</p>
+              <p class="text-xs text-slate-500 mt-0.5">鸭川畔的传统怀石料理，人均 ¥5,000</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 4 -->
+      <div class="day-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all duration-300 animate-slide-up" style="animation-delay: 0.3s">
+        <div class="flex items-center gap-4 px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-rose-50/50 to-transparent">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-travel-coral flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-rose-500/20">
+            D4
+          </div>
+          <div class="flex-1">
+            <h3 class="font-semibold text-slate-900 text-sm">7月18日 · 周五</h3>
+            <p class="text-xs text-slate-500">清水寺 & 岚山竹林</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 text-amber-500">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+              <span class="text-xs font-medium">31°C</span>
+            </div>
+            <button onclick="toggleDay(this)" class="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+            </button>
+          </div>
+        </div>
+        <div class="day-content px-5 py-4 space-y-3">
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-coral mt-1.5"></div>
+              <div class="w-0.5 flex-1 bg-slate-200"></div>
+            </div>
+            <div class="flex-1 pb-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">08:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-500 font-medium">景点</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">清水寺 & 三年坂二年坂</p>
+              <p class="text-xs text-slate-500 mt-0.5">清晨避开人潮，感受古都宁静</p>
+            </div>
+          </div>
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-coral mt-1.5"></div>
+              <div class="w-0.5 flex-1 bg-slate-200"></div>
+            </div>
+            <div class="flex-1 pb-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">13:00</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-500 font-medium">景点</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">岚山竹林小径</p>
+              <p class="text-xs text-slate-500 mt-0.5">天龙寺、渡月桥，乘坐嵯峨野小火车</p>
+              <div class="mt-2 flex gap-2">
+                <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=200&h=120&fit=crop" alt="岚山" class="w-20 h-12 object-cover rounded-lg border border-slate-200">
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-3 group">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-2 h-2 rounded-full bg-travel-gold mt-1.5"></div>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs text-slate-400 font-mono">18:30</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 font-medium">晚餐</span>
+              </div>
+              <p class="text-sm text-slate-700 font-medium">岚山 汤豆腐料理</p>
+              <p class="text-xs text-slate-500 mt-0.5">岚山特色，人均 ¥3,500</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Summary Footer -->
+      <div class="mt-6 p-5 bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl text-white shadow-xl shadow-primary-500/25 animate-fade-in">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold flex items-center gap-2">
+            <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+            行程预算概览
+          </h3>
+          <span class="text-2xl font-bold">¥14,200</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-white/15 rounded-xl p-2.5 backdrop-blur-sm">
+            <p class="text-xs text-primary-100">交通</p>
+            <p class="font-semibold text-sm">¥5,200</p>
+          </div>
+          <div class="bg-white/15 rounded-xl p-2.5 backdrop-blur-sm">
+            <p class="text-xs text-primary-100">餐饮</p>
+            <p class="font-semibold text-sm">¥4,500</p>
+          </div>
+          <div class="bg-white/15 rounded-xl p-2.5 backdrop-blur-sm">
+            <p class="text-xs text-primary-100">门票</p>
+            <p class="font-semibold text-sm">¥1,200</p>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center gap-2 text-xs text-primary-100">
+          <i data-lucide="info" class="w-3.5 h-3.5"></i>
+          不含住宿与个人消费，预算内剩余约 ¥800
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>

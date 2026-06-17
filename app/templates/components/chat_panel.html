@@ -1,0 +1,93 @@
+<!-- ═══════════════════════════════════════
+     PANEL 1: AI Chat (Left, 340px)
+     ═══════════════════════════════════════ -->
+<aside class="w-[340px] min-w-[340px] bg-white/60 border-r border-slate-200/80 flex flex-col glass-panel animate-slide-in-left">
+
+  <!-- Chat Header -->
+  <div class="px-5 py-4 border-b border-slate-100">
+    <div class="flex items-center gap-2.5">
+      <div class="relative">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-travel-purple flex items-center justify-center text-white">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white"></div>
+      </div>
+      <div>
+        <h2 class="font-semibold text-sm text-slate-900">Wander AI 助手</h2>
+        <p class="text-xs text-emerald-600 flex items-center gap-1">
+          <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+          在线，随时为您规划
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Messages Area -->
+  <div class="flex-1 overflow-y-auto custom-scrollbar px-5 py-4 space-y-4" id="chatArea">
+
+    <!-- AI Welcome Message -->
+    <div class="flex gap-2.5 animate-fade-in">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-travel-purple flex items-center justify-center text-white shrink-0">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+      </div>
+      <div class="chat-message-ai rounded-2xl rounded-tl-md px-4 py-3 max-w-[240px]">
+        <p class="text-sm text-slate-700 leading-relaxed">你好！我是你的专属旅行规划 Agent ✈️</p>
+        <p class="text-sm text-slate-700 leading-relaxed mt-1">想去哪里探索？告诉我你的目的地、时间和预算，我为你生成完美行程。</p>
+      </div>
+    </div>
+
+    <!-- Typing Indicator -->
+    <div class="flex gap-2.5" id="typingIndicator" style="display: none;">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-travel-purple flex items-center justify-center text-white shrink-0">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+      </div>
+      <div class="chat-message-ai rounded-2xl rounded-tl-md px-4 py-3">
+        <div class="typing-indicator">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quick Action Chips -->
+  <div class="px-5 py-3 border-t border-slate-100">
+    <p class="text-xs text-slate-400 mb-2">快速操作</p>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="sendQuickMessage('帮我增加一天京都')" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all">
+        + 增加京都天数
+      </button>
+      <button onclick="sendQuickMessage('推荐性价比高的酒店')" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all">
+        推荐酒店
+      </button>
+      <button onclick="sendQuickMessage('换成便宜点的餐厅')" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all">
+        降低餐标
+      </button>
+      <button onclick="sendQuickMessage('生成预算明细')" class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-600 hover:border-primary-300 hover:text-primary-600 transition-all">
+        预算明细
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat Input -->
+  <div class="p-4 border-t border-slate-100 bg-white/50">
+    <div class="flex gap-2">
+      <div class="flex-1 relative">
+        <textarea
+          id="chatInput"
+          rows="1"
+          placeholder="输入消息..."
+          class="w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 resize-none transition-all"
+          style="min-height: 40px; max-height: 100px;"
+          onkeydown="handleChatKey(event)"
+        ></textarea>
+        <button class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-primary-500 transition-colors">
+          <i data-lucide="paperclip" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <button onclick="sendMessage()" class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 transition-all hover:scale-105 active:scale-95">
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+</aside>

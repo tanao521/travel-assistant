@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% include "components/chat_panel.html" %}
+  {% include "components/itinerary_panel.html" %}
+  {% include "components/map_panel.html" %}
+{% endblock %}
+
+{% block scripts %}
+  // Budget Doughnut Chart
+  const ctx = document.getElementById('budgetChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['交通', '餐饮', '门票', '其他', '剩余'],
+      datasets: [{
+        data: [35, 30, 8, 22, 5],
+        backgroundColor: ['#0ea5e9', '#f59e0b', '#ff6b6b', '#cbd5e1', '#10b981'],
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      cutout: '70%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { enabled: false }
+      }
+    }
+  });
+
+  // --- Leaflet Map ---
+  const map = L.map('mapContainer', {
+    center: [35.36, 137.0],
+    zoom: 7,
+    zoomControl: false,
+    attributionControl: false
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://carto.com/">CARTO</a>'
+  }).addTo(map);
+
+  // Zoom control (styled to match our design)
+  L.control.zoom({ position: 'topright' }).addTo(map);
+
+  // Cities with coords & colors
+  const cities = [
+    { name: '东京', lat: 35.6762, lng: 139.6503, color: '#0ea5e9', emoji: '🗼' },
+    { name: '京都', lat: 35.0116, lng: 135.7681, color: '#14b8a6', emoji: '⛩️' },
+    { name: '大阪', lat: 34.6937, lng: 135.5023, color: '#8b5cf6', emoji: '🏯' },
+  ];
+
+  // Custom icon
+  function makeIcon(color) {
+    return L.divIcon({
+      className: 'custom-marker',
+      html: `<div class="marker-dot" style="background:${color};"></div>`,
+      iconSize: [14, 14],
+      iconAnchor: [7, 7],
+      popupAnchor: [0, -10],
+    });
+  }
+
+  // Add markers & popups
+  cities.forEach(c => {
+    L.marker([c.lat, c.lng], { icon: makeIcon(c.color) })
+      .addTo(map)
+      .bindPopup(`<b style="font-size:12px;">${c.emoji} ${c.name}</b>`);
+  });
+
+  // Polyline connecting the route
+  L.polyline(
+    cities.map(c => [c.lat, c.lng]),
+    { color: '#0ea5e9', weight: 2, dashArray: '6 6', opacity: 0.7 }
+  ).addTo(map);
+
+  // Legend (positioned bottom-left via CSS)
+  const legend = L.control({ position: 'bottomleft' });
+  legend.onAdd = function() {
+    const div = L.DomUtil.create('div', 'leaflet-legend');
+    div.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+    div.innerHTML = cities.map(c =>
+      `<span style="display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.9);font-size:10px;color:#475569;box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <span style="width:8px;height:8px;border-radius:50%;background:${c.color};"></span>${c.name}
+      </span>`
+    ).join('');
+    return div;
+  };
+  legend.addTo(map);
+
+  // Ensure map renders correctly inside flex panel
+  setTimeout(() => map.invalidateSize(), 100);
+{% endblock %}

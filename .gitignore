@@ -1,0 +1,51 @@
+# 虚拟环境
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# 环境变量 & 密钥
+.env
+*.key
+*.pem
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 数据库 & 本地存储
+*.db
+*.sqlite3
+resources/
+
+# 日志
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+notebook/
+
+# 分发
+dist/
+build/
+*.egg
+
+# LangSmith / LangGraph 运行时
+.langgraph/
+.langsmith/
+
+# 静态资源（如有 CDN 版本）
+# app/static/  # 根据情况自行决定
